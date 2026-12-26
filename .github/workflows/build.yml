@@ -1,0 +1,31 @@
+name: Build Windows EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Dosyaları al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Paketleri kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller
+
+      - name: EXE derle
+        run: python -m PyInstaller --noconfirm --onefile --noconsole --name "WarehouseManager2" --add-data "warehouse.html;." app.py
+
+      - name: EXE dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WarehouseManager2-EXE
+          path: dist/WarehouseManager2.exe
